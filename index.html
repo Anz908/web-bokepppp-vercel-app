@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<title>Liquid Notes</title>
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap');
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Sora',sans-serif;
+    -webkit-tap-highlight-color:transparent;
+}
+
+html{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+}
+
+body{
+    min-height:100vh;
+    overflow:hidden;
+
+    background:
+    radial-gradient(circle at top left,#7dd3fc,#38bdf8),
+    linear-gradient(135deg,#0f172a,#1e293b);
+
+    color:white;
+
+    touch-action:none;
+}
+
+/* BLUR */
+
+.blur{
+    position:absolute;
+    width:350px;
+    height:350px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.15);
+    filter:blur(90px);
+    animation:float 7s infinite ease-in-out;
+}
+
+.blur:nth-child(2){
+    right:-100px;
+    bottom:-100px;
+    background:#ffffff18;
+    animation-delay:2s;
+}
+
+@keyframes float{
+
+    0%,100%{
+        transform:translateY(0px);
+    }
+
+    50%{
+        transform:translateY(-25px);
+    }
+
+}
+
+/* APP */
+
+.app{
+    width:100%;
+    height:100vh;
+
+    padding:20px;
+
+    position:fixed;
+
+    inset:0;
+
+    overflow:hidden;
+
+    z-index:10;
+}
+
+/* HEADER */
+
+.header{
+    width:100%;
+    height:78px;
+
+    border-radius:40px;
+
+    background:rgba(255,255,255,0.12);
+
+    backdrop-filter:blur(25px);
+    -webkit-backdrop-filter:blur(25px);
+
+    border:1px solid rgba(255,255,255,0.18);
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    font-size:30px;
+    font-weight:600;
+
+    box-shadow:
+    0 8px 32px rgba(0,0,0,0.15),
+    inset 0 1px 1px rgba(255,255,255,0.15);
+}
+
+/* THEME BUTTON */
+
+.theme-btn{
+    position:absolute;
+
+    top:33px;
+    right:28px;
+
+    width:50px;
+    height:50px;
+
+    border:none;
+    border-radius:18px;
+
+    background:rgba(255,255,255,0.12);
+
+    color:white;
+
+    font-size:20px;
+
+    cursor:pointer;
+
+    backdrop-filter:blur(20px);
+
+    border:1px solid rgba(255,255,255,0.18);
+}
+
+/* NOTES */
+
+.notes-container{
+
+    margin-top:25px;
+
+    display:flex;
+    flex-direction:column;
+
+    gap:18px;
+
+    overflow-y:auto;
+    overflow-x:hidden;
+
+    height:78vh;
+
+    padding-bottom:150px;
+
+    overscroll-behavior:none;
+
+}
+
+.notes-container::-webkit-scrollbar{
+    display:none;
+}
+
+.note{
+
+    width:100%;
+
+    min-height:180px;
+
+    border-radius:35px;
+
+    background:rgba(255,255,255,0.12);
+
+    backdrop-filter:blur(30px);
+    -webkit-backdrop-filter:blur(30px);
+
+    border:1px solid rgba(255,255,255,0.15);
+
+    padding:25px;
+
+    position:relative;
+
+    box-shadow:
+    0 8px 35px rgba(0,0,0,0.12),
+    inset 0 1px 1px rgba(255,255,255,0.12);
+
+    animation:show 0.35s ease;
+
+}
+
+@keyframes show{
+
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+
+    to{
+        opacity:1;
+        transform:translateY(0px);
+    }
+
+}
+
+.note-title{
+    font-size:25px;
+    font-weight:600;
+    margin-bottom:14px;
+}
+
+.note-content{
+    font-size:17px;
+    line-height:1.6;
+    opacity:0.9;
+}
+
+/* DELETE BUTTON */
+
+.delete-btn{
+    position:absolute;
+
+    top:18px;
+    right:18px;
+
+    width:42px;
+    height:42px;
+
+    border:none;
+    border-radius:15px;
+
+    background:rgba(255,0,0,0.14);
+
+    color:#ffb4b4;
+
+    font-size:18px;
+
+    cursor:pointer;
+}
+
+/* ADD BUTTON */
+
+.add-btn{
+    position:fixed;
+
+    right:25px;
+    bottom:25px;
+
+    width:95px;
+    height:95px;
+
+    border:none;
+    border-radius:32px;
+
+    background:rgba(255,255,255,0.16);
+
+    backdrop-filter:blur(30px);
+    -webkit-backdrop-filter:blur(30px);
+
+    border:1px solid rgba(255,255,255,0.22);
+
+    color:white;
+
+    font-size:65px;
+    font-weight:300;
+
+    cursor:pointer;
+
+    transition:0.35s;
+
+    box-shadow:
+    0 10px 40px rgba(0,0,0,0.25),
+    inset 0 1px 1px rgba(255,255,255,0.25);
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    z-index:999;
+}
+
+.add-btn:hover{
+    transform:scale(1.08) rotate(90deg);
+}
+
+/* PAGE */
+
+.page{
+    position:fixed;
+    inset:0;
+
+    background:
+    radial-gradient(circle at top left,#0ea5e9,#0284c7),
+    linear-gradient(135deg,#0f172a,#111827);
+
+    transform:translateX(100%);
+
+    transition:0.5s;
+
+    z-index:1000;
+
+    padding:20px;
+}
+
+.page.active{
+    transform:translateX(0);
+}
+
+/* PAGE TOP */
+
+.page-top{
+    display:flex;
+    align-items:center;
+    gap:15px;
+
+    margin-bottom:25px;
+}
+
+.back-btn{
+    width:58px;
+    height:58px;
+
+    border:none;
+    border-radius:20px;
+
+    background:rgba(255,255,255,0.12);
+
+    color:white;
+
+    font-size:28px;
+
+    cursor:pointer;
+
+    backdrop-filter:blur(20px);
+
+    border:1px solid rgba(255,255,255,0.18);
+}
+
+.page-title{
+    font-size:28px;
+    font-weight:600;
+}
+
+/* INPUT */
+
+.input{
+    width:100%;
+
+    border:none;
+    outline:none;
+
+    padding:20px;
+
+    border-radius:28px;
+
+    margin-bottom:20px;
+
+    background:rgba(255,255,255,0.12);
+
+    color:white;
+
+    font-size:17px;
+
+    backdrop-filter:blur(25px);
+
+    border:1px solid rgba(255,255,255,0.18);
+}
+
+textarea.input{
+    height:350px;
+    resize:none;
+}
+
+.input::placeholder{
+    color:rgba(255,255,255,0.7);
+}
+
+/* SAVE BUTTON */
+
+.save-btn{
+    width:100%;
+
+    padding:20px;
+
+    border:none;
+    border-radius:28px;
+
+    background:linear-gradient(135deg,#38bdf8,#0ea5e9);
+
+    color:white;
+
+    font-size:17px;
+    font-weight:600;
+
+    cursor:pointer;
+
+    box-shadow:0 10px 30px rgba(14,165,233,0.35);
+}
+
+/* CONFIRM BOX */
+
+.confirm-box{
+
+    position:fixed;
+    inset:0;
+
+    background:rgba(0,0,0,0.45);
+
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    opacity:0;
+    pointer-events:none;
+
+    transition:0.3s;
+
+    z-index:99999;
+
+}
+
+.confirm-box.active{
+
+    opacity:1;
+    pointer-events:auto;
+
+}
+
+.confirm-card{
+
+    width:88%;
+    max-width:380px;
+
+    padding:28px;
+
+    border-radius:35px;
+
+    background:rgba(255,255,255,0.14);
+
+    backdrop-filter:blur(35px);
+    -webkit-backdrop-filter:blur(35px);
+
+    border:1px solid rgba(255,255,255,0.18);
+
+    box-shadow:
+    0 10px 40px rgba(0,0,0,0.25),
+    inset 0 1px 1px rgba(255,255,255,0.18);
+
+    animation:popup 0.25s ease;
+
+}
+
+@keyframes popup{
+
+    from{
+        transform:scale(0.8);
+        opacity:0;
+    }
+
+    to{
+        transform:scale(1);
+        opacity:1;
+    }
+
+}
+
+.confirm-title{
+
+    font-size:24px;
+    font-weight:600;
+
+    margin-bottom:10px;
+
+}
+
+.confirm-text{
+
+    font-size:15px;
+
+    opacity:0.8;
+
+    line-height:1.5;
+
+    margin-bottom:22px;
+
+}
+
+.confirm-buttons{
+
+    display:flex;
+    gap:12px;
+
+}
+
+.cancel-btn,
+.yes-btn{
+
+    flex:1;
+
+    border:none;
+
+    padding:15px;
+
+    border-radius:20px;
+
+    color:white;
+
+    font-size:15px;
+    font-weight:600;
+
+    cursor:pointer;
+
+}
+
+.cancel-btn{
+
+    background:rgba(255,255,255,0.12);
+
+    border:1px solid rgba(255,255,255,0.15);
+
+}
+
+.yes-btn{
+
+    background:linear-gradient(135deg,#ef4444,#dc2626);
+
+}
+
+/* DARK MODE */
+
+body.dark{
+
+    background:
+    radial-gradient(circle at top left,#111827,#020617),
+    linear-gradient(135deg,#020617,#000000);
+
+}
+
+body.dark .page{
+
+    background:
+    radial-gradient(circle at top left,#111827,#020617),
+    linear-gradient(135deg,#000000,#020617);
+
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+
+    .header{
+        font-size:27px;
+    }
+
+    .note-title{
+        font-size:22px;
+    }
+
+    .note-content{
+        font-size:16px;
+    }
+
+    .add-btn{
+        width:88px;
+        height:88px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="blur"></div>
+<div class="blur"></div>
+
+<div class="app">
+
+    <div class="header">
+        catatan
+    </div>
+
+    <button class="theme-btn" onclick="toggleTheme()">
+        ☾
+    </button>
+
+    <div class="notes-container" id="notesContainer"></div>
+
+    <button class="add-btn" onclick="openPage()">
+        ✚
+    </button>
+
+</div>
+
+<!-- PAGE -->
+
+<div class="page" id="page">
+
+    <div class="page-top">
+
+        <button class="back-btn" onclick="closePage()">
+            ←
+        </button>
+
+        <div class="page-title">
+            Buat Catatan
+        </div>
+
+    </div>
+
+    <input
+        type="text"
+        id="title"
+        class="input"
+        placeholder="Judul catatan..."
+    >
+
+    <textarea
+        id="content"
+        class="input"
+        placeholder="Tulis isi catatan lu..."
+    ></textarea>
+
+    <button class="save-btn" onclick="saveNote()">
+        Simpan Catatan
+    </button>
+
+</div>
+
+<!-- CONFIRM -->
+
+<div class="confirm-box" id="confirmBox">
+
+    <div class="confirm-card">
+
+        <div class="confirm-title">
+            Hapus Catatan?
+        </div>
+
+        <div class="confirm-text">
+            Apakah anda yakin ingin menghapus catatan ini?
+        </div>
+
+        <div class="confirm-buttons">
+
+            <button class="cancel-btn" onclick="closeConfirm()">
+                Batal
+            </button>
+
+            <button class="yes-btn" onclick="confirmDelete()">
+                Hapus
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const page = document.getElementById("page");
+const notesContainer = document.getElementById("notesContainer");
+
+let notes = JSON.parse(localStorage.getItem("liquid-notes")) || [];
+
+let selectedDelete = null;
+
+/* OPEN */
+
+function openPage(){
+
+    page.classList.add("active");
+
+}
+
+/* CLOSE */
+
+function closePage(){
+
+    page.classList.remove("active");
+
+}
+
+/* SAVE */
+
+function saveNote(){
+
+    const title = document.getElementById("title").value;
+    const content = document.getElementById("content").value;
+
+    if(title.trim() === "" || content.trim() === ""){
+
+        alert("Isi dulu catatannya 😹");
+        return;
+
+    }
+
+    const note = {
+
+        title,
+        content
+
+    };
+
+    notes.unshift(note);
+
+    localStorage.setItem("liquid-notes", JSON.stringify(notes));
+
+    renderNotes();
+
+    document.getElementById("title").value = "";
+    document.getElementById("content").value = "";
+
+    closePage();
+
+}
+
+/* DELETE */
+
+function deleteNote(index){
+
+    selectedDelete = index;
+
+    document.getElementById("confirmBox")
+    .classList.add("active");
+
+}
+
+function closeConfirm(){
+
+    document.getElementById("confirmBox")
+    .classList.remove("active");
+
+}
+
+function confirmDelete(){
+
+    if(selectedDelete !== null){
+
+        notes.splice(selectedDelete,1);
+
+        localStorage.setItem(
+            "liquid-notes",
+            JSON.stringify(notes)
+        );
+
+        renderNotes();
+
+    }
+
+    closeConfirm();
+
+}
+
+/* RENDER */
+
+function renderNotes(){
+
+    notesContainer.innerHTML = "";
+
+    notes.forEach((note,index)=>{
+
+        const div = document.createElement("div");
+
+        div.className = "note";
+
+        div.innerHTML = `
+
+            <button class="delete-btn" onclick="deleteNote(${index})">
+                ×
+            </button>
+
+            <div class="note-title">
+                ${note.title}
+            </div>
+
+            <div class="note-content">
+                ${note.content}
+            </div>
+
+        `;
+
+        notesContainer.appendChild(div);
+
+    });
+
+}
+
+renderNotes();
+
+/* THEME */
+
+function toggleTheme(){
+
+    document.body.classList.toggle("dark");
+
+    if(document.body.classList.contains("dark")){
+
+        localStorage.setItem("theme","dark");
+
+    }else{
+
+        localStorage.setItem("theme","light");
+
+    }
+
+}
+
+/* LOAD THEME */
+
+if(localStorage.getItem("theme") === "dark"){
+
+    document.body.classList.add("dark");
+
+}
+
+</script>
+
+</body>
+</html>
